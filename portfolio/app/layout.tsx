@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Space_Grotesk, Bebas_Neue, DM_Mono } from "next/font/google";
 import "./globals.css";
 import Galaxy from "../components/Galaxy";
+import Navbar from "../components/Navbar";
 
 const body = Space_Grotesk({ subsets: ["latin"], variable: "--f-body" });
 const display = Bebas_Neue({
@@ -33,6 +33,7 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
 export default function RootLayout({
   children,
 }: {
@@ -54,21 +55,7 @@ export default function RootLayout({
             Skip to content
           </a>
 
-          <header className="site-header">
-            <nav
-              aria-label="Main"
-              className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 sm:px-6"
-            >
-              <Link href="/" className="brand mr-auto">
-                TINO<span>.</span>
-              </Link>
-              <Link href="/about" className="nav-link">About</Link>
-              <Link href="/projects" className="nav-link">Projects</Link>
-              <Link href="/skills" className="nav-link">Skills</Link>
-              <Link href="/contact" className="nav-link">Contact</Link>
-              <Link href="/login" className="nav-link">Login</Link>
-            </nav>
-          </header>
+          <Navbar />
 
           <main
             id="main"
