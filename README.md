@@ -1,13 +1,14 @@
 # Tinotenda Mutenda | Portfolio
 
-A personal portfolio site for an IT Programming student and aspiring software developer in Johannesburg, South Africa. It shows my projects (each with a full case study), my skills, and a contact form, and it has a login for the admin side. It also includes work I have built for real clients.
-
 **Live site:** https://portfolio-tino-eight.vercel.app
 **Video walkthrough:** https://youtu.be/uOuGggmuPk4
+**Repo:** https://github.com/tin0-0/portfolio
+
+A personal portfolio site for an IT Programming student and aspiring software developer in Johannesburg, South Africa. It shows my projects (each with a full case study), my skills, a CV download and a contact form, and it has a login for the admin side. It also includes work I have built for real clients.
 
 ## Built with
 
-- Next.js (App Router) and React
+- Next.js (App Router), React and TypeScript
 - Tailwind CSS
 - Supabase (Postgres database and authentication)
 - Vercel (hosting)
@@ -21,7 +22,7 @@ A personal portfolio site for an IT Programming student and aspiring software de
 | `/about` | About me |
 | `/projects` | Project list, loaded from Supabase, with a case study per project |
 | `/skills` | Skills |
-| `/contact` | Contact form, saved to the database |
+| `/contact` | Contact form, saved to the database, plus CV download |
 | `/login` | Login for the admin area |
 | `/admin` | Admin area (login required) |
 
@@ -30,8 +31,8 @@ A personal portfolio site for an IT Programming student and aspiring software de
 1. Clone the repo and open the project folder (the one that contains `package.json`).
 
    ```bash
-   git clone https://github.com/tin0-0/[REPO-NAME].git
-   cd [REPO-NAME]
+   git clone https://github.com/tin0-0/portfolio.git
+   cd portfolio
    ```
 
 2. Install dependencies.
@@ -66,84 +67,79 @@ The anon key is designed to be public and is protected by Row Level Security. No
 1. Create a new project at https://supabase.com.
 2. In the SQL editor, create the tables the site uses.
 
-   create table public.contact_messages (
-  id uuid not null default gen_random_uuid(),
-  name text not null,
-  email text not null,
-  message text not null,
-  created_at timestamp with time zone null default now(),
-  constraint contact_messages_pkey primary key (id),
-  constraint contact_messages_email_check check (char_length(email) >= 3 and char_length(email) <= 200),
-  constraint contact_messages_message_check check (char_length(message) >= 1 and char_length(message) <= 2000),
-  constraint contact_messages_name_check check (char_length(name) >= 1 and char_length(name) <= 100)
-);
-
-create table public.projects (
-  id uuid not null default gen_random_uuid(),
-  title text not null,
-  slug text not null,
-  summary text not null,
-  problem text null,
-  role text null,
-  stack text[] null default '{}'::text[],
-  screenshots text[] null default '{}'::text[],
-  live_url text null,
-  repo_url text null,
-  next_steps text null,
-  featured boolean null default false,
-  created_at timestamp with time zone null default now(),
-  sort_order integer null default 0,
-  constraint projects_pkey primary key (id),
-  constraint projects_slug_key unique (slug)
-);
-
-3. Turn on Row Level Security for every table.
-
    ```sql
-   alter table projects enable row level security;
-   alter table contact_messages enable row level security;
+   create table public.contact_messages (
+     id uuid not null default gen_random_uuid(),
+     name text not null,
+     email text not null,
+     message text not null,
+     created_at timestamp with time zone null default now(),
+     constraint contact_messages_pkey primary key (id),
+     constraint contact_messages_email_check check (char_length(email) >= 3 and char_length(email) <= 200),
+     constraint contact_messages_message_check check (char_length(message) >= 1 and char_length(message) <= 2000),
+     constraint contact_messages_name_check check (char_length(name) >= 1 and char_length(name) <= 100)
+   );
+
+   create table public.projects (
+     id uuid not null default gen_random_uuid(),
+     title text not null,
+     slug text not null,
+     summary text not null,
+     problem text null,
+     role text null,
+     stack text[] null default '{}'::text[],
+     screenshots text[] null default '{}'::text[],
+     live_url text null,
+     repo_url text null,
+     next_steps text null,
+     featured boolean null default false,
+     created_at timestamp with time zone null default now(),
+     sort_order integer null default 0,
+     constraint projects_pkey primary key (id),
+     constraint projects_slug_key unique (slug)
+   );
    ```
 
-4. Add the policies.
+3. Create an admin user under Authentication, then Users, and copy that user's UUID.
 
-   -- 3. Turn on Row Level Security
-alter table public.projects enable row level security;
-alter table public.contact_messages enable row level security;
+4. Turn on Row Level Security and add the policies. Replace `YOUR-ADMIN-USER-UUID` with the UUID from step 3.
 
--- 4. Policies
--- Replace YOUR-ADMIN-USER-UUID with the ID of your admin user
--- (Supabase dashboard > Authentication > Users)
+   ```sql
+   alter table public.projects enable row level security;
+   alter table public.contact_messages enable row level security;
 
--- projects: anyone can read, only the owner can write
-create policy "Public can read projects"
-on public.projects for select
-to public
-using (true);
+   -- projects: anyone can read, only the owner can write
+   create policy "Public can read projects"
+   on public.projects for select
+   to public
+   using (true);
 
-create policy "Owner can write projects"
-on public.projects for all
-to authenticated
-using ((select auth.uid()) = 'YOUR-ADMIN-USER-UUID'::uuid)
-with check ((select auth.uid()) = 'YOUR-ADMIN-USER-UUID'::uuid);
+   create policy "Owner can write projects"
+   on public.projects for all
+   to authenticated
+   using ((select auth.uid()) = 'YOUR-ADMIN-USER-UUID'::uuid)
+   with check ((select auth.uid()) = 'YOUR-ADMIN-USER-UUID'::uuid);
 
--- contact_messages: anyone can send, only the owner can read
-create policy "Anyone can send a message"
-on public.contact_messages for insert
-to anon, authenticated
-with check (true);
+   -- contact_messages: anyone can send, only the owner can read
+   create policy "Anyone can send a message"
+   on public.contact_messages for insert
+   to anon, authenticated
+   with check (true);
 
-create policy "Owner can read messages"
-on public.contact_messages for select
-to authenticated
-using ((select auth.uid()) = 'YOUR-ADMIN-USER-UUID'::uuid);
+   create policy "Owner can read messages"
+   on public.contact_messages for select
+   to authenticated
+   using ((select auth.uid()) = 'YOUR-ADMIN-USER-UUID'::uuid);
+   ```
 
-5. Create an admin user under Authentication, then Users, and use those details on the `/login` page.
+5. Log in on the `/login` page with the admin user's email and password.
 
 ## How Supabase is used
 
-- **Auth:** Supabase Auth handles login. A logged-in user gets a session and a unique user ID.
+- **Auth:** Supabase Auth handles login. A logged-in user gets a session and a unique user ID. The `/admin` page is only available to a logged-in user.
 - **Database:** project data and contact messages are stored in Postgres.
 - **Row Level Security:** the database itself enforces who can read or write each row, so access control does not depend only on the front-end code.
+- **Contact form protection:** a hidden honeypot field catches simple bots, and the table has length limits on every column.
 
 ## Secrets check
 
@@ -153,23 +149,25 @@ I checked that no keys, tokens or `.env` files are in the repo or its git histor
 
 I used Claude (Anthropic) as a coding coach during this project. It helped me with:
 
-- For example, planning my weekly milestones and checking my work against the brief]
+- Planning my weekly milestones and checking my work against the brief
 - Debugging errors (for example, an import path issue and the `next/image` error for screenshots)
-- A starting version of the animated star background component, which I then adjusted
-- Drafting my video script outline and the first version of this README, which I edited and checked
+- Starting versions of the animated star background and the mobile menu components, which I tested and integrated
+- Drafting wording for case study sections, my video talking points and the first version of this README, which I edited and checked
 
 I reviewed the code I used and I am responsible for everything in this repo.
+
 ## Known gaps
 
 - No automated tests yet.
-- Some images are served with `unoptimized` [REMOVE IF NOT TRUE].
-- Accessibility and mobile layout could use a full audit.
+- The contact form has a honeypot and database length limits, but no server-side rate limiting.
+- Lighthouse Performance on mobile is about 69 (Accessibility, Best Practices and SEO are 100), mostly because of the animated background and large screenshots.
 - Admin features are basic.
 
 ## With more time
 
-- Add tests and a stronger accessibility pass
-- Add more case study detail and metrics for each project
+- Add tests and server-side rate limiting
+- Optimise and resize the screenshots to improve performance
+- Add more case study detail and real results for each project
 - Improve the admin area
 
 ## Author
