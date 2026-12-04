@@ -1,6 +1,7 @@
 # Tinotenda Mutenda | Portfolio
 
-**Live site:** https://portfolio-tino-eight.vercel.app
+**Live site:** https://www.tinotenda.me
+**Also available at:** https://portfolio-tino-eight.vercel.app
 **Video walkthrough:** https://youtu.be/uOuGggmuPk4
 **Repo:** https://github.com/tin0-0/portfolio
 
@@ -11,7 +12,7 @@ A personal portfolio site for an IT Programming student and aspiring software de
 - Next.js (App Router), React and TypeScript
 - Tailwind CSS
 - Supabase (Postgres database and authentication)
-- Vercel (hosting)
+- Vercel (hosting), with a custom domain (`tinotenda.me`) connected through DNS
 - A custom canvas starfield background (`components/Galaxy.tsx`)
 
 ## Pages
@@ -132,7 +133,9 @@ The anon key is designed to be public and is protected by Row Level Security. No
    using ((select auth.uid()) = 'YOUR-ADMIN-USER-UUID'::uuid);
    ```
 
-5. Log in on the `/login` page with the admin user's email and password.
+5. In Authentication, then URL Configuration, set the Site URL and add your own domain (for example `http://localhost:3000` while developing) to the Redirect URLs.
+
+6. Log in on the `/login` page with the admin user's email and password.
 
 ## How Supabase is used
 
@@ -140,6 +143,10 @@ The anon key is designed to be public and is protected by Row Level Security. No
 - **Database:** project data and contact messages are stored in Postgres.
 - **Row Level Security:** the database itself enforces who can read or write each row, so access control does not depend only on the front-end code.
 - **Contact form protection:** a hidden honeypot field catches simple bots, and the table has length limits on every column.
+
+## Deployment and domain
+
+The site is deployed on Vercel from the `main` branch of this repo. The custom domain `tinotenda.me` was registered through the GitHub Student Developer Pack (Namecheap) and connected to Vercel with an A record for the root domain and a CNAME record for `www`. The original Vercel address (`portfolio-tino-eight.vercel.app`) still works.
 
 ## Secrets check
 
@@ -152,6 +159,7 @@ I used Claude (Anthropic) as a coding coach during this project. It helped me wi
 - Planning my weekly milestones and checking my work against the brief
 - Debugging errors (for example, an import path issue and the `next/image` error for screenshots)
 - Starting versions of the animated star background and the mobile menu components, which I tested and integrated
+- Walking me through connecting my custom domain to Vercel
 - Drafting wording for case study sections, my video talking points and the first version of this README, which I edited and checked
 
 I reviewed the code I used and I am responsible for everything in this repo.
