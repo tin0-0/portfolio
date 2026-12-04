@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const base = "https://portfolio-tino-eight.vercel.app";
+const base = "https://www.tinotenda.me";
 const pages = ["", "/about", "/projects", "/skills", "/contact"];
 // Add a slug here whenever you add a new project
 const projectSlugs = [

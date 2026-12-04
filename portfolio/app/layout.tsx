@@ -17,7 +17,7 @@ const mono = DM_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portfolio-tino-eight.vercel.app"),
+ metadataBase: new URL("https://www.tinotenda.me"),
   title: {
     default: "Tinotenda Mutenda | Aspiring Software Developer",
     template: "%s | Tinotenda Mutenda",
